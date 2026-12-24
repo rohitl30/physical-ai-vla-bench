@@ -1,0 +1,94 @@
+# Edge & Cloud Target Hardware Registry
+# Memory capacities and bandwidths from published NVIDIA datasheets / specs.
+# os_reserved_gb models typical OS, camera buffer, display, and runtime overhead (analytical assumption).
+
+hardware:
+  - id: local_cpu
+    display_name: Local Host CPU (x86-64 / Windows)
+    tier: dev_cpu
+    memory_gb: 16.0
+    os_reserved_gb: 6.0
+    memory_type: DDR4/DDR5
+    bandwidth_gbs: 50.0
+    peak_fp16_tflops: 0.5
+    peak_int8_tops_dense: 1.0
+    supports_bf16_tensor_core: false
+    supports_fp16_tensor_core: false
+    supports_int8_trt: false
+    supports_bnb_int4: false
+    notes: "Baseline analytical placeholder for host CPU; actual local benchmark metrics are measured directly via wall-clock timing."
+
+  - id: jetson_orin_nano_8gb
+    display_name: Jetson Orin Nano 8GB
+    tier: edge_low_power
+    memory_gb: 8.0
+    os_reserved_gb: 2.0
+    memory_type: LPDDR5 (unified)
+    bandwidth_gbs: 68.0
+    peak_fp16_tflops: 10.0
+    peak_int8_tops_dense: 20.0
+    supports_bf16_tensor_core: true
+    supports_fp16_tensor_core: true
+    supports_int8_trt: true
+    supports_bnb_int4: false
+    notes: "Standard 68 GB/s / 40 TOPS sparse (20 dense); Super mode reaches 102 GB/s / 67 TOPS sparse. ~2 GB reserved for Ubuntu/JetPack/camera/ROS2 buffers. bitsandbytes CUDA NF4 often requires custom aarch64 builds; prefer TensorRT FP16/INT8."
+
+  - id: jetson_agx_orin_64gb
+    display_name: Jetson AGX Orin 64GB
+    tier: edge_high_power
+    memory_gb: 64.0
+    os_reserved_gb: 8.0
+    memory_type: LPDDR5 (unified)
+    bandwidth_gbs: 204.8
+    peak_fp16_tflops: 68.7
+    peak_int8_tops_dense: 137.5
+    supports_bf16_tensor_core: true
+    supports_fp16_tensor_core: true
+    supports_int8_trt: true
+    supports_bnb_int4: true
+    notes: "Up to 275 TOPS sparse INT8 (137.5 dense). ~8 GB reserved for JetPack, multi-camera pipelines, SLAM/ROS2, and CUDA runtime headroom."
+
+  - id: nvidia_t4_16gb
+    display_name: NVIDIA Tesla T4 (16GB)
+    tier: cloud_entry
+    memory_gb: 16.0
+    os_reserved_gb: 1.5
+    memory_type: GDDR6
+    bandwidth_gbs: 300.0
+    peak_fp16_tflops: 65.0
+    peak_int8_tops_dense: 130.0
+    supports_bf16_tensor_core: false
+    supports_fp16_tensor_core: true
+    supports_int8_trt: true
+    supports_bnb_int4: true
+    notes: "Turing architecture (sm_75): NO native BF16 Tensor Cores — cast BF16 models to FP16 on T4 (watch overflow) or use INT8/NF4."
+
+  - id: nvidia_l4_24gb
+    display_name: NVIDIA L4 (24GB)
+    tier: cloud_mid
+    memory_gb: 24.0
+    os_reserved_gb: 1.5
+    memory_type: GDDR6
+    bandwidth_gbs: 300.0
+    peak_fp16_tflops: 121.0
+    peak_int8_tops_dense: 242.0
+    supports_bf16_tensor_core: true
+    supports_fp16_tensor_core: true
+    supports_int8_trt: true
+    supports_bnb_int4: true
+    notes: "Ada Lovelace (sm_89): native BF16, FP16, FP8, and INT8 Tensor Cores. Cost-effective Colab/cloud VLA evaluation target."
+
+  - id: nvidia_a100_80gb
+    display_name: NVIDIA A100 (80GB)
+    tier: cloud_datacenter
+    memory_gb: 80.0
+    os_reserved_gb: 4.0
+    memory_type: HBM2e
+    bandwidth_gbs: 2039.0
+    peak_fp16_tflops: 312.0
+    peak_int8_tops_dense: 624.0
+    supports_bf16_tensor_core: true
+    supports_fp16_tensor_core: true
+    supports_int8_trt: true
+    supports_bnb_int4: true
+    notes: "Ampere (sm_80) SXM 2039 GB/s (PCIe 1935 GB/s). Full headroom for BF16 VLA inference, fine-tuning, and multi-policy batching."

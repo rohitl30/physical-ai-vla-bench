@@ -1,0 +1,164 @@
+# Verified Vision-Language-Action (VLA) Model Registry
+# Sources verified against Hugging Face model cards, official papers, and GitHub repos.
+# Constants marked "derived" or "assumed" are explicitly flagged in notes for transparency.
+
+models:
+  - id: octo-small
+    display_name: Octo-Small (27M)
+    hf_repo: rail-berkeley/octo-small-1.5
+    organization: UC Berkeley / Stanford / CMU / DeepMind
+    license: MIT
+    gated: false
+    gated_note: null
+    total_params_b: 0.027
+    backbone_params_b: 0.024
+    action_head_params_b: 0.003
+    external_frozen_encoder_params_b: 0.110
+    external_frozen_encoder_note: "Policy transformer is 27M (ViT-S: 12L, hidden=384, 6 heads); T5-Base language encoder (~110M) runs separately if text-conditioned (not needed for goal-image-only mode)."
+    backbone_architecture: "ViT-S Transformer (12L, d=384, 6H) + CNN patch stem + T5-Base text encoder"
+    vision_encoder: "Lightweight CNN stem (16x16 patches, RGB primary + wrist)"
+    action_head_type: diffusion
+    action_head_name: "DDPM/DDIM Diffusion Head"
+    default_denoising_steps: 20
+    action_horizon: 4
+    default_action_dim: 7
+    max_action_dim: 7
+    supports_async_chunking: false
+    native_precision: fp32
+    kv_cache_layers: 12
+    kv_cache_hidden_dim: 384
+    typical_vision_tokens: 256
+    typical_text_tokens: 16
+    activation_multiplier_bytes: 16
+    source_urls:
+      - "https://octo-models.github.io/"
+      - "https://arxiv.org/abs/2405.12213"
+    notes: "27M core policy; 137M worst-case memory footprint when T5-Base text encoder is resident."
+
+  - id: octo-base
+    display_name: Octo-Base (93M)
+    hf_repo: rail-berkeley/octo-base-1.5
+    organization: UC Berkeley / Stanford / CMU / DeepMind
+    license: MIT
+    gated: false
+    gated_note: null
+    total_params_b: 0.093
+    backbone_params_b: 0.086
+    action_head_params_b: 0.007
+    external_frozen_encoder_params_b: 0.110
+    external_frozen_encoder_note: "Policy transformer is 93M (ViT-B: 12L, hidden=768, 12 heads); T5-Base text encoder (~110M) is optionally loaded for language conditioning."
+    backbone_architecture: "ViT-B Transformer (12L, d=768, 12H) + CNN patch stem + T5-Base text encoder"
+    vision_encoder: "Lightweight CNN stem (16x16 patches, RGB primary + wrist)"
+    action_head_type: diffusion
+    action_head_name: "DDPM/DDIM Diffusion Head"
+    default_denoising_steps: 20
+    action_horizon: 4
+    default_action_dim: 7
+    max_action_dim: 7
+    supports_async_chunking: false
+    native_precision: fp32
+    kv_cache_layers: 12
+    kv_cache_hidden_dim: 768
+    typical_vision_tokens: 256
+    typical_text_tokens: 16
+    activation_multiplier_bytes: 16
+    source_urls:
+      - "https://octo-models.github.io/"
+      - "https://arxiv.org/abs/2405.12213"
+    notes: "93M core policy; 203M total resident when T5-Base text encoder is loaded. Pretrained on ~800k Open X-Embodiment trajectories."
+
+  - id: smolvla-base
+    display_name: SmolVLA-Base (450M)
+    hf_repo: lerobot/smolvla_base
+    organization: Hugging Face (LeRobot)
+    license: Apache-2.0
+    gated: false
+    gated_note: null
+    total_params_b: 0.450
+    backbone_params_b: 0.350
+    action_head_params_b: 0.100
+    external_frozen_encoder_params_b: 0.0
+    external_frozen_encoder_note: null
+    backbone_architecture: "SmolVLM2 (SigLIP vision + first 16 layers of SmolLM2) + Flow-Matching Action Expert"
+    vision_encoder: "SigLIP (multi-view RGB, pixel-shuffle tokenized)"
+    action_head_type: flow_matching
+    action_head_name: "Flow-Matching Transformer Expert"
+    default_denoising_steps: 10
+    action_horizon: 50
+    default_action_dim: 7
+    max_action_dim: 32
+    supports_async_chunking: true
+    native_precision: bf16
+    kv_cache_layers: 16
+    kv_cache_hidden_dim: 960
+    typical_vision_tokens: 192
+    typical_text_tokens: 32
+    activation_multiplier_bytes: 18
+    source_urls:
+      - "https://huggingface.co/lerobot/smolvla_base"
+      - "https://arxiv.org/abs/2506.01844"
+    notes: "Derived KV hidden_dim=960 from SmolLM2-360M/SmolVLM2 compact spec; chunk size 50 with async client/server queue (g=0.5-0.7)."
+
+  - id: groot-n1.7-3b
+    display_name: GR00T-N1.7-3B
+    hf_repo: nvidia/GR00T-N1.7-3B
+    organization: NVIDIA
+    license: NVIDIA Open Model License (check gated terms)
+    gated: true
+    gated_note: "Underlying backbone nvidia/Cosmos-Reason2-2B is gated on Hugging Face; requires HF account license acceptance and HF_TOKEN."
+    total_params_b: 3.140
+    backbone_params_b: 1.520
+    action_head_params_b: 1.620
+    external_frozen_encoder_params_b: 0.0
+    external_frozen_encoder_note: null
+    backbone_architecture: "Dual-system: Cosmos-Reason2-2B VLM (first 16/28 LLM layers) + DiT Flow-Matching Action Head + embodiment projectors"
+    vision_encoder: "SigLIP-2 family / Qwen3-VL native aspect-ratio encoder (~300M)"
+    action_head_type: flow_matching
+    action_head_name: "DiT Flow-Matching / Diffusion Transformer"
+    default_denoising_steps: 4
+    action_horizon: 40
+    default_action_dim: 7
+    max_action_dim: 32
+    supports_async_chunking: true
+    native_precision: bf16
+    kv_cache_layers: 16
+    kv_cache_hidden_dim: 2048
+    typical_vision_tokens: 512
+    typical_text_tokens: 48
+    activation_multiplier_bytes: 20
+    source_urls:
+      - "https://huggingface.co/nvidia/GR00T-N1.7-3B"
+      - "https://github.com/NVIDIA/Isaac-GR00T"
+    notes: "LeRobot-compatible (groot policy type). Optimized for 4 denoising steps; action_horizon typically 40 (execution horizon 8-40). KV hidden_dim=2048 estimated from 2B VLM backbone."
+
+  - id: openvla-7b
+    display_name: OpenVLA-7B
+    hf_repo: openvla/openvla-7b
+    organization: Stanford / UC Berkeley
+    license: MIT
+    gated: false
+    gated_note: null
+    total_params_b: 7.500
+    backbone_params_b: 7.450
+    action_head_params_b: 0.050
+    external_frozen_encoder_params_b: 0.0
+    external_frozen_encoder_note: null
+    backbone_architecture: "Prismatic VLM (Llama-2 7B + fused SigLIP ViT-So400M/14 & DINOv2 ViT-L/14)"
+    vision_encoder: "Fused SigLIP ViT-So400M/14 + DINOv2 ViT-L/14 (224px)"
+    action_head_type: discrete_ar
+    action_head_name: "Discrete 256-Bin Autoregressive Head"
+    default_denoising_steps: 7
+    action_horizon: 1
+    default_action_dim: 7
+    max_action_dim: 7
+    supports_async_chunking: false
+    native_precision: bf16
+    kv_cache_layers: 32
+    kv_cache_hidden_dim: 4096
+    typical_vision_tokens: 512
+    typical_text_tokens: 48
+    activation_multiplier_bytes: 22
+    source_urls:
+      - "https://huggingface.co/openvla/openvla-7b"
+      - "https://arxiv.org/abs/2406.09246"
+    notes: "7.5B total params including fused vision encoders and Llama-2 7B. Sequential 7-token AR decode over 256 uniform bins per DoF; single-step reactive (H=1)."
